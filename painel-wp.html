@@ -7,246 +7,220 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       background: #0a0e1a;
       color: #e2e8f0;
       padding: 24px;
       min-height: 100vh;
     }
-    .container { max-width: 1200px; margin: 0 auto; }
-    
-    h1 { 
-      font-size: 24px; 
-      margin-bottom: 24px; 
-      display: flex; 
-      align-items: center; 
-      gap: 12px;
+    .container { max-width: 1280px; margin: 0 auto; }
+
+    h1 {
+      font-size: 24px; margin-bottom: 24px;
+      display: flex; align-items: center; gap: 12px;
       font-weight: 600;
     }
-    .badge { 
-      font-size: 11px; 
-      background: linear-gradient(135deg, #3b82f6, #8b5cf6); 
-      padding: 4px 10px; 
-      border-radius: 20px;
+    .badge {
+      font-size: 11px;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      padding: 4px 12px; border-radius: 20px;
       font-weight: 500;
     }
-    
+
     .card {
       background: #111827;
       border: 1px solid #1f2937;
-      border-radius: 12px;
-      padding: 20px;
+      border-radius: 14px;
+      padding: 22px;
       margin-bottom: 20px;
     }
-    .card h2 { 
-      font-size: 15px; 
-      margin-bottom: 16px; 
-      color: #f1f5f9;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+    .card h2 {
+      font-size: 15px; margin-bottom: 18px; color: #f1f5f9;
+      font-weight: 600; display: flex; align-items: center; gap: 8px;
     }
     .card h2::before {
-      content: '';
-      width: 3px;
-      height: 16px;
-      background: #3b82f6;
-      border-radius: 2px;
+      content: ''; width: 3px; height: 16px;
+      background: #3b82f6; border-radius: 2px;
     }
-    
-    .grid { 
-      display: grid; 
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); 
-      gap: 14px; 
-      margin-bottom: 14px;
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px; margin-bottom: 14px;
     }
-    
-    label { 
-      display: block; 
-      font-size: 12px; 
-      color: #94a3b8; 
-      margin-bottom: 6px;
-      font-weight: 500;
+    label {
+      display: block; font-size: 12px; color: #94a3b8;
+      margin-bottom: 6px; font-weight: 500;
     }
-    
     input, select {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #2d3748;
-      background: #0f172a;
-      color: #f1f5f9;
-      font-size: 13px;
-      transition: border-color 0.2s;
+      width: 100%; padding: 10px 12px;
+      border-radius: 8px; border: 1px solid #2d3748;
+      background: #0f172a; color: #f1f5f9;
+      font-size: 13px; transition: border-color 0.2s;
     }
-    input:focus, select:focus {
-      outline: none;
-      border-color: #3b82f6;
-    }
-    
+    input:focus, select:focus { outline: none; border-color: #3b82f6; }
+
     .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-    
+
     button {
-      border: none;
-      border-radius: 8px;
-      padding: 10px 16px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      color: #fff;
-      background: #374151;
-      transition: all 0.2s;
+      border: none; border-radius: 8px;
+      padding: 10px 18px; font-size: 13px;
+      font-weight: 600; cursor: pointer; color: #fff;
+      background: #374151; transition: all 0.2s;
     }
     button:hover { filter: brightness(1.15); transform: translateY(-1px); }
     button:active { transform: translateY(0); }
-    
+    button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
     .btn-primary { background: #3b82f6; }
     .btn-success { background: #10b981; }
     .btn-danger { background: #ef4444; }
     .btn-warning { background: #f59e0b; }
-    
+
     .status-box {
-      margin-top: 14px;
-      padding: 12px 14px;
-      border-radius: 8px;
-      background: #0f172a;
-      border: 1px solid #1f2937;
-      font-size: 13px;
+      margin-top: 14px; padding: 12px 14px;
+      border-radius: 8px; background: #0f172a;
+      border: 1px solid #1f2937; font-size: 13px;
       color: #94a3b8;
     }
     .status-box strong { color: #e2e8f0; }
-    
-    /* Grid de filmes com capa */
+
+    /* ===== Grid de Filmes com Capa ===== */
     .movie-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
-      gap: 16px;
-      margin-top: 16px;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 18px; margin-top: 16px;
     }
-    
+
     .movie-card {
       background: #0f172a;
       border: 1px solid #1f2937;
-      border-radius: 10px;
+      border-radius: 12px;
       overflow: hidden;
-      transition: all 0.2s;
+      transition: all 0.25s;
       position: relative;
     }
     .movie-card:hover {
       border-color: #3b82f6;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.15);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 28px rgba(59, 130, 246, 0.18);
     }
     .movie-card.selected {
       border-color: #10b981;
-      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35);
     }
-    
-    .movie-poster {
-      width: 100%;
+
+    .movie-poster-wrap {
+      position: relative;
       aspect-ratio: 2/3;
-      object-fit: cover;
       background: #1f2937;
-      display: block;
+      overflow: hidden;
     }
-    .movie-poster.placeholder {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 40px;
-      color: #374151;
+    .movie-poster {
+      width: 100%; height: 100%;
+      object-fit: cover; display: block;
+      transition: transform 0.3s;
     }
-    
-    .movie-info {
-      padding: 12px;
+    .movie-card:hover .movie-poster { transform: scale(1.05); }
+
+    .movie-poster-placeholder {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 48px; color: #374151;
+      background: linear-gradient(135deg, #1f2937, #111827);
     }
+
+    .movie-checkbox {
+      position: absolute; top: 10px; left: 10px;
+      width: 20px; height: 20px;
+      accent-color: #10b981; cursor: pointer;
+      z-index: 3;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+    }
+
+    .magnet-badge {
+      position: absolute; bottom: 10px; left: 10px;
+      font-size: 10px; padding: 3px 8px;
+      border-radius: 6px; font-weight: 700;
+      backdrop-filter: blur(8px);
+      z-index: 2;
+    }
+    .magnet-badge.ok {
+      background: rgba(16, 185, 129, 0.85);
+      color: #fff;
+    }
+    .magnet-badge.missing {
+      background: rgba(239, 68, 68, 0.85);
+      color: #fff;
+    }
+
+    .movie-info { padding: 14px; }
     .movie-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: #f1f5f9;
-      margin-bottom: 6px;
+      font-size: 13px; font-weight: 600;
+      color: #f1f5f9; margin-bottom: 8px;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      line-height: 1.4;
     }
     .movie-meta {
-      font-size: 11px;
-      color: #64748b;
-      display: flex;
-      justify-content: space-between;
+      font-size: 11px; color: #64748b;
+      display: flex; justify-content: space-between;
       align-items: center;
     }
-    .magnet-badge {
-      font-size: 10px;
-      padding: 2px 6px;
-      border-radius: 4px;
-      background: #10b98120;
-      color: #10b981;
-      font-weight: 600;
+    .movie-rating {
+      color: #f59e0b; font-weight: 600;
     }
-    .magnet-badge.missing {
-      background: #ef444420;
-      color: #ef4444;
-    }
-    
-    .movie-checkbox {
-      position: absolute;
-      top: 8px;
-      left: 8px;
-      width: 18px;
-      height: 18px;
-      accent-color: #10b981;
-      cursor: pointer;
-      z-index: 2;
-    }
-    
+
+    /* ===== Log ===== */
     .log-box {
       background: #050810;
       border: 1px solid #1f2937;
-      border-radius: 8px;
-      padding: 14px;
-      min-height: 100px;
-      max-height: 240px;
+      border-radius: 10px;
+      padding: 16px;
+      min-height: 120px; max-height: 280px;
       overflow-y: auto;
-      font-family: 'JetBrains Mono', Consolas, monospace;
-      font-size: 12px;
-      white-space: pre-line;
-      color: #94a3b8;
-      line-height: 1.6;
+      font-family: 'JetBrains Mono', 'Consolas', monospace;
+      font-size: 12px; white-space: pre-line;
+      color: #94a3b8; line-height: 1.7;
     }
-    
+
     .empty-state {
-      text-align: center;
-      padding: 40px 20px;
-      color: #475569;
-      font-size: 14px;
+      text-align: center; padding: 50px 20px;
+      color: #475569; font-size: 14px;
     }
-    .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
-    
-    .loading {
-      display: inline-block;
-      width: 16px;
-      height: 16px;
+    .empty-state .icon { font-size: 56px; margin-bottom: 14px; }
+
+    .loading-spinner {
+      display: inline-block; width: 16px; height: 16px;
       border: 2px solid #3b82f6;
       border-top-color: transparent;
       border-radius: 50%;
       animation: spin 0.8s linear infinite;
+      vertical-align: middle;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
-    
+
+    .progress-wrap { margin-top: 14px; }
     .progress-bar {
-      height: 4px;
-      background: #1f2937;
-      border-radius: 2px;
-      overflow: hidden;
-      margin-top: 12px;
+      height: 6px; background: #1f2937;
+      border-radius: 3px; overflow: hidden;
     }
-    .progress-bar-fill {
+    .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899);
       transition: width 0.3s;
+      border-radius: 3px;
+    }
+    .progress-text {
+      font-size: 12px; color: #64748b;
+      margin-top: 6px;
+    }
+
+    .contador {
+      color: #64748b; font-weight: 400;
+      font-size: 13px; margin-left: 8px;
     }
   </style>
 </head>
@@ -257,13 +231,13 @@
       <span class="badge">BaixeTorrent2 → WordPress</span>
     </h1>
 
-    <!-- Configurações -->
+    <!-- ===== 1. Configurações ===== -->
     <div class="card">
       <h2>⚙️ Configurações de Conexão</h2>
       <div class="grid">
         <div>
           <label>Domínio WordPress.com</label>
-          <input id="wpSite" type="text" value="downsflixmega.wordpress.com" />
+          <input id="wpSite" type="text" value="downflixmega.wordpress.com" />
         </div>
         <div>
           <label>Client ID (WordPress.com Apps)</label>
@@ -298,7 +272,7 @@
       </div>
     </div>
 
-    <!-- Busca -->
+    <!-- ===== 2. Busca ===== -->
     <div class="card">
       <h2>🔍 Buscar Filmes no BaixeTorrent2</h2>
       <div class="grid">
@@ -307,11 +281,11 @@
           <input id="buscaTermo" type="text" placeholder="Ex: Deadpool, Duna, Oppenheimer..." />
         </div>
         <div>
-          <label>Proxy CORS (fallback automático)</label>
+          <label>Proxy CORS</label>
           <select id="corsProxy">
-            <option value="auto" selected>Automático</option>
+            <option value="auto" selected>Automático (cors.dev → AllOrigins → CodeTabs)</option>
+            <option value="https://proxy.cors.dev/?url=">cors.dev (recomendado)</option>
             <option value="https://api.allorigins.win/raw?url=">AllOrigins</option>
-            <option value="https://corsproxy.io/?">CorsProxy.io</option>
             <option value="https://api.codetabs.com/v1/proxy?quest=">CodeTabs</option>
           </select>
         </div>
@@ -322,17 +296,20 @@
         </button>
         <button onclick="limparResultados()">🗑️ Limpar Resultados</button>
       </div>
-      <div id="progressContainer" style="display: none;">
+      <div id="progressContainer" class="progress-wrap" style="display: none;">
         <div class="progress-bar">
-          <div id="progressFill" class="progress-bar-fill" style="width: 0%"></div>
+          <div id="progressFill" class="progress-fill" style="width: 0%"></div>
         </div>
-        <div id="progressText" style="font-size: 12px; color: #64748b; margin-top: 6px;"></div>
+        <div id="progressText" class="progress-text"></div>
       </div>
     </div>
 
-    <!-- Grid de Filmes -->
+    <!-- ===== 3. Grid de Filmes ===== -->
     <div class="card">
-      <h2>🎞️ Filmes Encontrados <span id="contadorFilmes" style="color: #64748b; font-weight: 400; font-size: 13px;"></span></h2>
+      <h2>
+        🎞️ Filmes Encontrados
+        <span id="contadorFilmes" class="contador"></span>
+      </h2>
       <div class="row" style="margin-bottom: 12px;">
         <button onclick="selecionarTodos(true)">☑️ Selecionar Todos</button>
         <button onclick="selecionarTodos(false)">☐ Desmarcar Todos</button>
@@ -351,7 +328,7 @@
       </div>
     </div>
 
-    <!-- Log -->
+    <!-- ===== 4. Log ===== -->
     <div class="card">
       <h2>📋 Registro de Execução</h2>
       <div id="logBox" class="log-box">Pronto para iniciar.</div>
@@ -359,7 +336,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "painel_avancado_wp_v1";
+    const STORAGE_KEY = "painel_avancado_wp_v2";
     let filmes = [];
     let publicando = false;
     let pausado = false;
@@ -378,7 +355,6 @@
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
       catch { return {}; }
     }
-
     function setConfig(cfg) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
     }
@@ -401,7 +377,7 @@
       const box = document.getElementById("statusBox");
       if (cfg.accessToken) {
         const resumo = cfg.accessToken.slice(0, 8) + "..." + cfg.accessToken.slice(-4);
-        box.innerHTML = `Status: <strong>✅ Conectado</strong> ao blog <strong>${cfg.wpSite || "downsflixmega.wordpress.com"}</strong> (Token: <code>${resumo}</code>)`;
+        box.innerHTML = `Status: <strong>✅ Conectado</strong> ao blog <strong>${cfg.wpSite || "downflixmega.wordpress.com"}</strong> (Token: <code>${resumo}</code>)`;
       } else {
         box.innerHTML = `Status: <strong>❌ Não conectado</strong>. Clique em Conectar ou cole um token manual.`;
       }
@@ -451,12 +427,12 @@
       }
     }
 
-    // ==================== PROXY CORS ====================
+    // ==================== PROXY CORS (ATUALIZADO) ====================
     async function fetchComProxy(targetUrl, proxyMode) {
       const proxies = proxyMode === "auto"
         ? [
+            "https://proxy.cors.dev/?url=",        // Novo padrão: sem chave, funciona em produção
             "https://api.allorigins.win/raw?url=",
-            "https://corsproxy.io/?",
             "https://api.codetabs.com/v1/proxy?quest="
           ]
         : [proxyMode];
@@ -465,8 +441,11 @@
       for (const p of proxies) {
         try {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 15000);
-          const resp = await fetch(`${p}${encodeURIComponent(targetUrl)}`, { signal: controller.signal });
+          const timer = setTimeout(() => controller.abort(), 20000);
+          const resp = await fetch(`${p}${encodeURIComponent(targetUrl)}`, {
+            signal: controller.signal,
+            headers: { "Accept": "text/html,application/xhtml+xml" }
+          });
           clearTimeout(timer);
           if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
           const text = await resp.text();
@@ -474,7 +453,7 @@
           throw new Error("Resposta vazia");
         } catch (e) {
           ultimoErro = e;
-          log(`Proxy falhou: ${e.message}`);
+          log(`Proxy falhou (${p.split("/")[2]}): ${e.message}`);
         }
       }
       throw ultimoErro || new Error("Todos os proxies falharam");
@@ -521,7 +500,6 @@
       const html = await fetchComProxy(targetUrl, proxyMode);
       const doc = new DOMParser().parseFromString(html, "text/html");
 
-      // Seletores genéricos para temas WordPress
       const seletores = [
         "article .entry-title a",
         "article a[href*='baixetorrent2.org']",
@@ -555,13 +533,12 @@
       }
 
       log(`Encontrados ${links.length} links de filmes.`);
-      return links.slice(0, 20); // Limitar a 20 para não sobrecarregar
+      return links.slice(0, 20);
     }
 
     async function extrairMagnetDaPagina(urlPagina, proxyMode) {
       try {
         const html = await fetchComProxy(urlPagina, proxyMode);
-        // Regex para magnet link
         const match = html.match(/magnet:\?xt=urn:btih:[a-zA-Z0-9]+[^"'<\s]*/i);
         return match ? match[0].replace(/&amp;/g, "&") : null;
       } catch { return null; }
@@ -572,7 +549,7 @@
       salvarConfig();
       const cfg = getConfig();
       const termo = document.getElementById("buscaTermo").value.trim();
-      
+
       if (!termo) {
         log("Erro: digite um termo de busca.");
         return;
@@ -580,33 +557,28 @@
 
       const btn = document.getElementById("btnBuscar");
       btn.disabled = true;
-      btn.innerHTML = '<span class="loading"></span> Buscando...';
-      
+      btn.innerHTML = '<span class="loading-spinner"></span> Buscando...';
+
       document.getElementById("progressContainer").style.display = "block";
       atualizarProgresso(0, "Iniciando busca...");
 
       try {
-        // Etapa 1: Listagem
         const links = await buscarListagemBaixeTorrent(termo, cfg.corsProxy || "auto");
-        
+
         if (!links.length) {
           log("Nenhum filme encontrado. Tente outro termo.");
           return;
         }
 
-        // Etapa 2: Extrair magnet + TMDB de cada um
         const resultados = [];
         for (let i = 0; i < links.length; i++) {
           const link = links[i];
           const pct = Math.round(((i + 1) / links.length) * 100);
           atualizarProgresso(pct, `Processando ${i + 1}/${links.length}: ${link.titulo.slice(0, 40)}...`);
-          
-          // Extrair magnet
+
           const magnet = await extrairMagnetDaPagina(link.urlDetalhes, cfg.corsProxy || "auto");
-          
-          // Buscar TMDB
           const tmdb = await buscarTMDB(link.titulo, cfg.tmdbKey);
-          
+
           resultados.push({
             titulo: link.titulo,
             urlDetalhes: link.urlDetalhes,
@@ -616,7 +588,6 @@
             status: "Aguardando"
           });
 
-          // Delay entre requisições
           if (i < links.length - 1) {
             await new Promise(r => setTimeout(r, 800));
           }
@@ -625,7 +596,7 @@
         filmes = resultados;
         renderizarGrid();
         log(`${resultados.length} filmes carregados. ${resultados.filter(f => f.magnet).length} com magnet.`);
-        
+
       } catch (err) {
         log(`Erro na busca: ${err.message}`);
       } finally {
@@ -640,11 +611,11 @@
       document.getElementById("progressText").textContent = texto;
     }
 
-    // ==================== RENDERIZAÇÃO ====================
+    // ==================== RENDERIZAÇÃO COM CAPAS ====================
     function renderizarGrid() {
       const grid = document.getElementById("movieGrid");
       const contador = document.getElementById("contadorFilmes");
-      
+
       if (!filmes.length) {
         grid.innerHTML = `
           <div class="empty-state">
@@ -662,24 +633,28 @@
         const temMagnet = !!f.magnet;
         const tituloExibicao = f.tmdb?.tituloOficial || f.titulo;
         const ano = f.tmdb?.ano || "";
-        
+        const nota = f.tmdb?.nota || "";
+
         return `
           <div class="movie-card ${f.selecionado ? 'selected' : ''}" id="card-${idx}">
-            <input type="checkbox" 
-                   class="movie-checkbox" 
-                   ${f.selecionado ? 'checked' : ''} 
-                   onchange="toggleSelecao(${idx}, this.checked)" />
-            ${capaUrl 
-              ? `<img class="movie-poster" src="${capaUrl}" alt="${tituloExibicao}" loading="lazy" />`
-              : `<div class="movie-poster placeholder">🎬</div>`
-            }
+            <div class="movie-poster-wrap">
+              <input type="checkbox"
+                     class="movie-checkbox"
+                     ${f.selecionado ? 'checked' : ''}
+                     onchange="toggleSelecao(${idx}, this.checked)" />
+              ${capaUrl
+                ? `<img class="movie-poster" src="${capaUrl}" alt="${tituloExibicao}" loading="lazy" />`
+                : `<div class="movie-poster-placeholder">🎬</div>`
+              }
+              <span class="magnet-badge ${temMagnet ? 'ok' : 'missing'}">
+                ${temMagnet ? '🔗 Magnet' : '❌ Sem magnet'}
+              </span>
+            </div>
             <div class="movie-info">
               <div class="movie-title" title="${tituloExibicao}">${tituloExibicao}</div>
               <div class="movie-meta">
                 <span>${ano || "—"}</span>
-                <span class="magnet-badge ${temMagnet ? '' : 'missing'}">
-                  ${temMagnet ? '🔗 Magnet' : '❌ Sem magnet'}
-                </span>
+                ${nota ? `<span class="movie-rating">⭐ ${nota}</span>` : ""}
               </div>
             </div>
           </div>
@@ -701,7 +676,6 @@
         const card = document.getElementById(`card-${idx}`);
         if (card) card.classList.toggle("selected", checked);
       });
-      // Re-renderizar checkboxes
       renderizarGrid();
     }
 
@@ -716,13 +690,13 @@
       const tmdb = filme.tmdb;
       const titulo = tmdb?.tituloOficial || filme.titulo;
       const ano = tmdb?.ano ? `(${tmdb.ano})` : "";
-      const capaHtml = tmdb?.capa 
-        ? `<p style="text-align:center;"><img src="${tmdb.capa}" alt="${titulo}" style="max-width:300px; border-radius:8px;" /></p>` 
+      const capaHtml = tmdb?.capa
+        ? `<p style="text-align:center;"><img src="${tmdb.capa}" alt="${titulo}" style="max-width:300px; border-radius:8px;" /></p>`
         : "";
-      
+
       const sinopse = tmdb?.sinopse || "Sinopse não disponível.";
       const nota = tmdb?.nota ? `<li><strong>Avaliação TMDB:</strong> ${tmdb.nota}/10</li>` : "";
-      
+
       const linkFinal = filme.magnet || filme.urlDetalhes || "#";
       const labelBotao = filme.magnet ? "🧲 BAIXAR TORRENT (MAGNET)" : "🔗 ACESSAR PÁGINA DO FILME";
 
@@ -740,127 +714,8 @@ ${capaHtml}
 <p>${sinopse}</p>
 
 <p style="text-align:center; margin: 24px 0;">
-  <a href="${linkFinal}" target="_blank" rel="noopener noreferrer" 
-     style="display:inline-block; background:#10b981; color:#fff; font-weight:bold; 
+  <a href="${linkFinal}" target="_blank" rel="noopener noreferrer"
+     style="display:inline-block; background:#10b981; color:#fff; font-weight:bold;
             padding:14px 28px; border-radius:8px; text-decoration:none; font-size:16px;">
     ${labelBotao}
-  </a>
-</p>
-      `.trim();
-    }
-
-    // ==================== PUBLICAÇÃO ====================
-    async function publicarNoWordPress(filme, cfg) {
-      const site = encodeURIComponent(
-        (cfg.wpSite || "downsflixmega.wordpress.com")
-          .replace(/^https?:\/\//, "")
-          .replace(/\/$/, "")
-      );
-      
-      const tituloPost = `${filme.tmdb?.tituloOficial || filme.titulo} ${filme.tmdb?.ano ? `(${filme.tmdb.ano})` : ""} Dublado`.trim();
-      const conteudo = montarConteudoPost(filme);
-      
-      const body = new URLSearchParams({
-        title: tituloPost,
-        content: conteudo,
-        status: cfg.postStatus || "draft"
-      });
-
-      const resp = await fetch(
-        `https://public-api.wordpress.com/rest/v1.1/sites/${site}/posts/new`,
-        {
-          method: "POST",
-          headers: {
-            "Authorization": `Bearer ${cfg.accessToken}`,
-            "Content-Type": "application/x-www-form-urlencoded"
-          },
-          body: body.toString()
-        }
-      );
-
-      const data = await resp.json();
-      if (!resp.ok || data.error) {
-        throw new Error(data.message || data.error || `HTTP ${resp.status}`);
-      }
-      return data;
-    }
-
-    async function iniciarPublicacao() {
-      if (publicando) return;
-      
-      salvarConfig();
-      const cfg = getConfig();
-      
-      if (!cfg.accessToken) {
-        log("Erro: conecte a conta WordPress primeiro.");
-        return;
-      }
-
-      const selecionados = filmes.filter(f => f.selecionado && f.status === "Aguardando");
-      if (!selecionados.length) {
-        log("Nenhum filme selecionado para publicar.");
-        return;
-      }
-
-      publicando = true;
-      pausado = false;
-      totalParaPublicar = selecionados.length;
-      publicados = 0;
-
-      document.getElementById("btnPublicar").style.display = "none";
-      document.getElementById("btnPausar").style.display = "inline-block";
-
-      log(`Iniciando publicação de ${totalParaPublicar} filmes...`);
-
-      for (const filme of selecionados) {
-        if (pausado) {
-          log("Publicação pausada pelo usuário.");
-          break;
-        }
-
-        filme.status = "Processando...";
-        renderizarGrid();
-        
-        try {
-          const res = await publicarNoWordPress(filme, cfg);
-          filme.status = res.status === "draft" ? "Rascunho" : "Publicado";
-          publicados++;
-          log(`✅ ${filme.status}: ${filme.titulo}`);
-        } catch (err) {
-          filme.status = "Erro";
-          log(`❌ Erro em "${filme.titulo}": ${err.message}`);
-        }
-
-        renderizarGrid();
-
-        // Delay entre publicações
-        if (publicados < totalParaPublicar && !pausado) {
-          await new Promise(r => setTimeout(r, 4000));
-        }
-      }
-
-      publicando = false;
-      document.getElementById("btnPublicar").style.display = "inline-block";
-      document.getElementById("btnPausar").style.display = "none";
-      log(`Publicação finalizada. ${publicados}/${totalParaPublicar} publicados.`);
-    }
-
-    function pausarPublicacao() {
-      pausado = true;
-      log("Solicitação de pausa recebida...");
-    }
-
-    // ==================== INICIALIZAÇÃO ====================
-    (function init() {
-      capturarTokenDaUrl();
-      const cfg = getConfig();
-      if (cfg.wpSite) document.getElementById("wpSite").value = cfg.wpSite;
-      if (cfg.clientId) document.getElementById("clientId").value = cfg.clientId;
-      if (cfg.tmdbKey) document.getElementById("tmdbKey").value = cfg.tmdbKey;
-      if (cfg.postStatus) document.getElementById("postStatus").value = cfg.postStatus;
-      if (cfg.corsProxy) document.getElementById("corsProxy").value = cfg.corsProxy;
-      atualizarStatusUI();
-    })();
-  </script>
-</body>
-</html>
+  </a
