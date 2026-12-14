@@ -13,7 +13,7 @@
       color: #e2e8f0;
       padding: 20px;
     }
-    .container { max-width: 1050px; margin: 0 auto; }
+    .container { max-width: 1080px; margin: 0 auto; }
     h1 { font-size: 22px; margin: 0 0 18px; display: flex; align-items: center; gap: 10px; }
     .badge { font-size: 12px; background: #1d4ed8; color: #fff; padding: 3px 8px; border-radius: 6px; }
     .card {
@@ -81,8 +81,8 @@
       border: 1px solid #334155;
       border-radius: 7px;
       padding: 12px;
-      min-height: 85px;
-      max-height: 240px;
+      min-height: 95px;
+      max-height: 260px;
       overflow-y: auto;
       font-family: Consolas, monospace;
       font-size: 12px;
@@ -114,8 +114,8 @@
         <div>
           <label for="postStatus">Modo de Publicação</label>
           <select id="postStatus">
-            <option value="publish" selected>Publicar Direto (publish)</option>
-            <option value="draft">Salvar como Rascunho (draft)</option>
+            <option value="draft" selected>Salvar como Rascunho (draft)</option>
+            <option value="publish">Publicar Direto (publish)</option>
           </select>
         </div>
       </div>
@@ -138,7 +138,7 @@
     </div>
 
     <div class="card">
-      <h2>2. Buscador de Filmes &amp; Links Torrent (Fonte Fixa)</h2>
+      <h2>2. Buscador de Filmes &amp; Links Torrent (Fonte Fixa + Multi-Proxy)</h2>
       <div class="grid">
         <div>
           <label for="fonteUrl">URL Base da Fonte Fixa (pode trocar quando quiser)</label>
@@ -149,14 +149,20 @@
           <input id="buscaTermo" type="text" placeholder="Ex: Deadpool ou deixe vazio para catálogo" />
         </div>
         <div>
-          <label for="corsProxy">Proxy CORS (para ler o site externo no navegador)</label>
-          <input id="corsProxy" type="text" value="https://api.allorigins.win/raw?url=" />
+          <label for="corsProxy">Proxy Principal (com fallback automático)</label>
+          <select id="corsProxy">
+            <option value="auto" selected>Automático (AllOrigins → CorsProxy → CodeTabs)</option>
+            <option value="https://api.allorigins.win/raw?url=">AllOrigins</option>
+            <option value="https://corsproxy.io/?">CorsProxy.io</option>
+            <option value="https://api.codetabs.com/v1/proxy?quest=">CodeTabs</option>
+          </select>
         </div>
       </div>
 
       <div class="row">
         <button class="btn-blue" type="button" onclick="buscarFilmes()">Buscar Filmes na Fonte</button>
         <button type="button" onclick="adicionarManual()">+ Adicionar Filme Manualmente</button>
+        <button type="button" onclick="limparFila()">Limpar Fila</button>
       </div>
     </div>
 
@@ -178,7 +184,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "painel_wp_config_v2";
+    const STORAGE_KEY = "painel_wp_config_v3";
     let fila = [];
     let rodando = false;
     let pausado = false;
@@ -220,7 +226,7 @@
       cfg.tmdbKey = document.getElementById("tmdbKey").value.trim();
       cfg.postStatus = document.getElementById("postStatus").value;
       cfg.fonteUrl = document.getElementById("fonteUrl").value.trim();
-      cfg.corsProxy = document.getElementById("corsProxy").value.trim();
+      cfg.corsProxy = document.getElementById("corsProxy").value;
       setConfig(cfg);
       atualizarStatusUI();
       log("Configurações salvas no navegador.");
@@ -277,6 +283,35 @@
       }
     }
 
+    async function fetchComProxy(targetUrl, proxyMode) {
+      const proxies = proxyMode === "auto"
+        ? [
+            "https://api.allorigins.win/raw?url=",
+            "https://corsproxy.io/?",
+            "https://api.codetabs.com/v1/proxy?quest="
+          ]
+        : [proxyMode];
+
+      let ultimoErro = null;
+      for (const p of proxies) {
+        const urlProxy = `${p}${encodeURIComponent(targetUrl)}`;
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 14000);
+          const resp = await fetch(urlProxy, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+          const text = await resp.text();
+          if (text && text.length > 200) return text;
+          throw new Error("Resposta vazia do proxy");
+        } catch (e) {
+          ultimoErro = e;
+          log(`Proxy falhou (${p.split("/")[2]}): ${e.message}. Tentando próximo...`);
+        }
+      }
+      throw ultimoErro || new Error("Todos os proxies falharam");
+    }
+
     function renderFila() {
       const el = document.getElementById("filaLista");
       if (!fila.length) {
@@ -287,7 +322,7 @@
         <div class="fila-item">
           <label style="margin:0; display:flex; align-items:center; gap:8px; cursor:pointer;">
             <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleItem(${idx}, this.checked)" style="width:auto;" />
-            <span><strong>${item.titulo}</strong> <span class="muted">(${item.magnet ? "Magnet pronto" : "Sem magnet"})</span></span>
+            <span><strong>${item.titulo}</strong> <span class="muted">(${item.magnet ? "Magnet pronto" : item.urlOrigem ? "Extrair da página" : "Sem magnet"})</span></span>
           </label>
           <span>${item.status || "Aguardando"}</span>
         </div>
@@ -303,8 +338,14 @@
       renderFila();
     }
 
+    function limparFila() {
+      fila = [];
+      renderFila();
+      log("Fila limpa.");
+    }
+
     function adicionarManual() {
-      const titulo = prompt("Título do filme (ex: Matrix 1999 1080p):");
+      const titulo = prompt("Título do filme (ex: Deadpool & Wolverine 2024 1080p Dublado):");
       if (!titulo) return;
       const magnet = prompt("Link magnet ou torrent (opcional):") || "";
       fila.push({
@@ -317,35 +358,78 @@
       log(`Adicionado manualmente: ${titulo.trim()}`);
     }
 
+    function limparNomeParaTMDB(titulo) {
+      return titulo
+        .replace(/\(?\b(19|20)\d{2}\b\)?/g, "")
+        .replace(/\b(1080p|720p|4k|2160p|dual\s*áudio|dual\s*audio|dublado|legendado|web-dl|bluray|hdrip|torrent|download|assistir|online|grátis|gratis|mkv|mp4)\b/gi, "")
+        .replace(/[-–|•:]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    async function buscarDadosTMDB(tituloBruto, tmdbKey) {
+      if (!tmdbKey) return null;
+      const query = limparNomeParaTMDB(tituloBruto);
+      if (!query) return null;
+      try {
+        const url = `https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(tmdbKey)}&language=pt-BR&query=${encodeURIComponent(query)}`;
+        const resp = await fetch(url);
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        const filme = (data.results || [])[0];
+        if (!filme) return null;
+        return {
+          tituloOficial: filme.title || query,
+          ano: (filme.release_date || "").slice(0, 4),
+          sinopse: filme.overview || "Sinopse não disponível no momento.",
+          nota: filme.vote_average ? filme.vote_average.toFixed(1) : "N/A",
+          poster: filme.poster_path ? `https://image.tmdb.org/t/p/w500${filme.poster_path}` : ""
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function extrairMagnetDaPagina(urlPagina, proxyMode) {
+      if (!urlPagina) return "";
+      try {
+        const html = await fetchComProxy(urlPagina, proxyMode);
+        const match = html.match(/magnet:\?xt=urn:btih:[a-zA-Z0-9]+[^"'<\s]*/i);
+        return match ? match[0].replace(/&amp;/g, "&") : "";
+      } catch (e) {
+        return "";
+      }
+    }
+
     async function buscarFilmes() {
       salvarConfig();
       const cfg = getConfig();
-      const baseUrl = (cfg.fonteUrl || "").trim();
+      const baseUrl = (cfg.fonteUrl || "").trim().replace(/\/$/, "");
       const termo = document.getElementById("buscaTermo").value.trim();
-      const proxy = (cfg.corsProxy || "").trim();
+      const proxyMode = cfg.corsProxy || "auto";
 
       if (!baseUrl) {
         log("Erro: informe a URL Base da Fonte Fixa.");
         return;
       }
 
-      const targetUrl = termo ? `${baseUrl.replace(/\/$/, "")}/?s=${encodeURIComponent(termo)}` : baseUrl;
-      const finalUrl = proxy ? `${proxy}${encodeURIComponent(targetUrl)}` : targetUrl;
-
+      const targetUrl = termo ? `${baseUrl}/?s=${encodeURIComponent(termo)}` : baseUrl;
       log(`Buscando filmes em: ${targetUrl}`);
+
       try {
-        const resp = await fetch(finalUrl);
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const html = await resp.text();
+        const html = await fetchComProxy(targetUrl, proxyMode);
         const doc = new DOMParser().parseFromString(html, "text/html");
-        const links = [...doc.querySelectorAll("a[href]")];
+        const candidatos = [...doc.querySelectorAll("article a[href], h2 a[href], h3 a[href], .entry-title a[href], a[href]")];
         const encontrados = [];
         const vistos = new Set();
 
-        for (const a of links) {
-          const texto = (a.textContent || "").trim();
-          const href = a.getAttribute("href") || "";
-          if (texto.length >= 6 && texto.length <= 110 && href.startsWith("http") && !vistos.has(href)) {
+        for (const a of candidatos) {
+          const texto = (a.textContent || "").trim().replace(/\s+/g, " ");
+          let href = a.getAttribute("href") || "";
+          if (href.startsWith("/")) href = baseUrl + href;
+
+          const ignorar = /categoria|category|tag|page|pagina|contato|dmca|politica|sobre|login|register|wp-content|feed|comment|#/i.test(href);
+          if (!ignorar && texto.length >= 6 && texto.length <= 120 && href.startsWith(baseUrl) && href !== baseUrl && href !== baseUrl + "/" && !vistos.has(href)) {
             vistos.add(href);
             encontrados.push({
               titulo: texto,
@@ -355,31 +439,68 @@
               status: "Aguardando"
             });
           }
-          if (encontrados.length >= 12) break;
+          if (encontrados.length >= 15) break;
         }
 
         if (!encontrados.length) {
-          log("Nenhum título encontrado no HTML retornado pela fonte.");
+          log("Nenhum filme encontrado na página. Tente pesquisar um termo específico.");
           return;
         }
 
         fila = fila.concat(encontrados);
         renderFila();
-        log(`${encontrados.length} itens adicionados à fila.`);
+        log(`${encontrados.length} filmes encontrados e adicionados à fila.`);
       } catch (err) {
         log(`Falha ao buscar na fonte: ${err.message}`);
       }
     }
 
+    function montarFichaTecnicaHTML(item, tmdb) {
+      const tituloExibicao = tmdb ? `${tmdb.tituloOficial}${tmdb.ano ? " (" + tmdb.ano + ")" : ""}` : item.titulo;
+      const posterHtml = (tmdb && tmdb.poster)
+        ? `<p style="text-align:center;"><img src="${tmdb.poster}" alt="${tituloExibicao}" style="max-width:300px; border-radius:8px;" /></p>`
+        : "";
+      const sinopseTexto = tmdb
+        ? `${tmdb.tituloOficial} — ${tmdb.sinopse}`
+        : `${item.titulo} disponível para download via torrent com qualidade alta.`;
+
+      const linkFinal = item.magnet || item.urlOrigem || "#";
+      const labelBotao = item.magnet ? "BAIXAR TORRENT (MAGNET)" : "ACESSAR LINK DO TORRENT";
+
+      return `
+${posterHtml}
+<h3>Ficha Técnica</h3>
+<ul>
+  <li><strong>Título:</strong> ${tituloExibicao}</li>
+  ${tmdb && tmdb.ano ? `<li><strong>Ano de Lançamento:</strong> ${tmdb.ano}</li>` : ""}
+  ${tmdb && tmdb.nota ? `<li><strong>Avaliação TMDB:</strong> ${tmdb.nota}/10</li>` : ""}
+  <li><strong>Áudio / Formato:</strong> Dublado / Legendado (MKV / MP4)</li>
+</ul>
+<h3>Sinopse</h3>
+<p>${sinopseTexto}</p>
+<p style="text-align:center; margin: 22px 0;">
+  <a href="${linkFinal}" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#16a34a; color:#ffffff; font-weight:bold; padding:12px 24px; border-radius:6px; text-decoration:none; margin:5px;">
+    ${labelBotao}
+  </a>
+</p>
+      `.trim();
+    }
+
     async function publicarNoWP(item, cfg) {
       const site = encodeURIComponent((cfg.wpSite || "downsflixmega.wordpress.com").replace(/^https?:\/\//, "").replace(/\/$/, ""));
-      const status = cfg.postStatus || "publish";
-      const conteudo = `<p><strong>Título:</strong> ${item.titulo}</p>` +
-        (item.urlOrigem ? `<p><strong>Fonte:</strong> <a href="${item.urlOrigem}" target="_blank" rel="noopener">${item.urlOrigem}</a></p>` : "") +
-        (item.magnet ? `<p><strong>Torrent / Magnet:</strong> <code>${item.magnet}</code></p>` : "");
+      const status = cfg.postStatus || "draft";
+
+      if (!item.magnet && item.urlOrigem) {
+        log(`Extraindo magnet de: ${item.titulo}...`);
+        item.magnet = await extrairMagnetDaPagina(item.urlOrigem, cfg.corsProxy || "auto");
+      }
+
+      const tmdb = await buscarDadosTMDB(item.titulo, cfg.tmdbKey);
+      const tituloPost = item.titulo.includes("Dublado") ? item.titulo : `${item.titulo} Dublado`;
+      const conteudo = montarFichaTecnicaHTML(item, tmdb);
 
       const body = new URLSearchParams({
-        title: item.titulo,
+        title: tituloPost,
         content: conteudo,
         status: status
       });
@@ -421,15 +542,15 @@
         const item = fila[i];
         if (!item.checked || item.status === "Publicado" || item.status === "Rascunho") continue;
 
-        item.status = "Publicando...";
+        item.status = "Processando...";
         renderFila();
-        log(`Enviando: ${item.titulo}`);
+        log(`Preparando ficha técnica: ${item.titulo}`);
 
         try {
           const res = await publicarNoWP(item, cfg);
           item.status = res.status === "draft" ? "Rascunho" : "Publicado";
           renderFila();
-          log(`Sucesso (${item.status}): ${item.titulo}`);
+          log(`Sucesso (${item.status}): ${item.titulo}${item.magnet ? " [Magnet OK]" : ""}`);
         } catch (err) {
           item.status = "Erro";
           renderFila();
