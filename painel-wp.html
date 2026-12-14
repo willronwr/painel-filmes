@@ -3,192 +3,370 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gerador &amp; Publicador Automático - WordPress.com API</title>
+  <title>Painel Avançado - BaixeTorrent2 + WordPress</title>
   <style>
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: Arial, Helvetica, sans-serif;
-      background: #0f172a;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0a0e1a;
       color: #e2e8f0;
-      padding: 20px;
+      padding: 24px;
+      min-height: 100vh;
     }
-    .container { max-width: 1080px; margin: 0 auto; }
-    h1 { font-size: 22px; margin: 0 0 18px; display: flex; align-items: center; gap: 10px; }
-    .badge { font-size: 12px; background: #1d4ed8; color: #fff; padding: 3px 8px; border-radius: 6px; }
+    .container { max-width: 1200px; margin: 0 auto; }
+    
+    h1 { 
+      font-size: 24px; 
+      margin-bottom: 24px; 
+      display: flex; 
+      align-items: center; 
+      gap: 12px;
+      font-weight: 600;
+    }
+    .badge { 
+      font-size: 11px; 
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6); 
+      padding: 4px 10px; 
+      border-radius: 20px;
+      font-weight: 500;
+    }
+    
     .card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 18px;
-      margin-bottom: 18px;
+      background: #111827;
+      border: 1px solid #1f2937;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
     }
-    .card h2 { margin: 0 0 14px; font-size: 16px; color: #f8fafc; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
-    label { display: block; font-size: 12px; color: #cbd5e1; margin-bottom: 5px; }
+    .card h2 { 
+      font-size: 15px; 
+      margin-bottom: 16px; 
+      color: #f1f5f9;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card h2::before {
+      content: '';
+      width: 3px;
+      height: 16px;
+      background: #3b82f6;
+      border-radius: 2px;
+    }
+    
+    .grid { 
+      display: grid; 
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); 
+      gap: 14px; 
+      margin-bottom: 14px;
+    }
+    
+    label { 
+      display: block; 
+      font-size: 12px; 
+      color: #94a3b8; 
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    
     input, select {
       width: 100%;
-      padding: 9px 10px;
-      border-radius: 7px;
-      border: 1px solid #475569;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #2d3748;
       background: #0f172a;
-      color: #f8fafc;
+      color: #f1f5f9;
       font-size: 13px;
+      transition: border-color 0.2s;
     }
-    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #3b82f6;
+    }
+    
+    .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    
     button {
       border: none;
-      border-radius: 7px;
-      padding: 9px 14px;
+      border-radius: 8px;
+      padding: 10px 16px;
       font-size: 13px;
-      font-weight: bold;
+      font-weight: 600;
       cursor: pointer;
       color: #fff;
-      background: #334155;
+      background: #374151;
+      transition: all 0.2s;
     }
-    button:hover { filter: brightness(1.08); }
-    .btn-blue { background: #2563eb; }
-    .btn-red { background: #dc2626; }
-    .btn-green { background: #16a34a; }
-    .btn-amber { background: #d97706; }
+    button:hover { filter: brightness(1.15); transform: translateY(-1px); }
+    button:active { transform: translateY(0); }
+    
+    .btn-primary { background: #3b82f6; }
+    .btn-success { background: #10b981; }
+    .btn-danger { background: #ef4444; }
+    .btn-warning { background: #f59e0b; }
+    
     .status-box {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 7px;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 8px;
       background: #0f172a;
-      border: 1px solid #334155;
+      border: 1px solid #1f2937;
       font-size: 13px;
+      color: #94a3b8;
     }
-    .manual-token-box {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid #334155;
+    .status-box strong { color: #e2e8f0; }
+    
+    /* Grid de filmes com capa */
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
     }
-    .fila-item {
+    
+    .movie-card {
+      background: #0f172a;
+      border: 1px solid #1f2937;
+      border-radius: 10px;
+      overflow: hidden;
+      transition: all 0.2s;
+      position: relative;
+    }
+    .movie-card:hover {
+      border-color: #3b82f6;
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.15);
+    }
+    .movie-card.selected {
+      border-color: #10b981;
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.3);
+    }
+    
+    .movie-poster {
+      width: 100%;
+      aspect-ratio: 2/3;
+      object-fit: cover;
+      background: #1f2937;
+      display: block;
+    }
+    .movie-poster.placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      color: #374151;
+    }
+    
+    .movie-info {
+      padding: 12px;
+    }
+    .movie-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #f1f5f9;
+      margin-bottom: 6px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .movie-meta {
+      font-size: 11px;
+      color: #64748b;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 10px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 7px;
-      padding: 10px 12px;
-      margin-top: 8px;
-      font-size: 13px;
     }
+    .magnet-badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #10b98120;
+      color: #10b981;
+      font-weight: 600;
+    }
+    .magnet-badge.missing {
+      background: #ef444420;
+      color: #ef4444;
+    }
+    
+    .movie-checkbox {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: 18px;
+      height: 18px;
+      accent-color: #10b981;
+      cursor: pointer;
+      z-index: 2;
+    }
+    
     .log-box {
-      background: #090d16;
-      border: 1px solid #334155;
-      border-radius: 7px;
-      padding: 12px;
-      min-height: 95px;
-      max-height: 260px;
+      background: #050810;
+      border: 1px solid #1f2937;
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 100px;
+      max-height: 240px;
       overflow-y: auto;
-      font-family: Consolas, monospace;
+      font-family: 'JetBrains Mono', Consolas, monospace;
       font-size: 12px;
       white-space: pre-line;
-      color: #cbd5e1;
+      color: #94a3b8;
+      line-height: 1.6;
     }
-    .muted { color: #94a3b8; font-size: 13px; }
+    
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: #475569;
+      font-size: 14px;
+    }
+    .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+    
+    .loading {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #3b82f6;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    
+    .progress-bar {
+      height: 4px;
+      background: #1f2937;
+      border-radius: 2px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+      transition: width 0.3s;
+    }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Gerador &amp; Publicador Automático <span class="badge">WordPress.com API</span></h1>
+    <h1>
+      🎬 Painel Avançado de Publicação
+      <span class="badge">BaixeTorrent2 → WordPress</span>
+    </h1>
 
+    <!-- Configurações -->
     <div class="card">
-      <h2>1. Conexão com WordPress.com &amp; Chaves</h2>
+      <h2>⚙️ Configurações de Conexão</h2>
       <div class="grid">
         <div>
-          <label for="wpSite">Domínio do Blog WordPress.com</label>
+          <label>Domínio WordPress.com</label>
           <input id="wpSite" type="text" value="downsflixmega.wordpress.com" />
         </div>
         <div>
-          <label for="clientId">Client ID (WordPress.com Apps)</label>
+          <label>Client ID (WordPress.com Apps)</label>
           <input id="clientId" type="text" placeholder="Ex: 155745" />
         </div>
         <div>
-          <label for="tmdbKey">Chave API TMDB (v3)</label>
-          <input id="tmdbKey" type="text" placeholder="Sua chave TMDB para sinopse/capa" />
+          <label>Chave API TMDB (v3)</label>
+          <input id="tmdbKey" type="text" placeholder="Para capa e sinopse automáticas" />
         </div>
         <div>
-          <label for="postStatus">Modo de Publicação</label>
+          <label>Modo de Publicação</label>
           <select id="postStatus">
-            <option value="draft" selected>Salvar como Rascunho (draft)</option>
-            <option value="publish">Publicar Direto (publish)</option>
+            <option value="draft" selected>Rascunho (draft)</option>
+            <option value="publish">Publicar direto</option>
           </select>
         </div>
       </div>
-
       <div class="row">
-        <button class="btn-blue" type="button" onclick="salvarConfig()">Salvar Configurações</button>
-        <button class="btn-blue" type="button" onclick="conectarWP()">Conectar Conta WordPress.com</button>
-        <button class="btn-red" type="button" onclick="limparToken()">Sair / Limpar Token</button>
+        <button class="btn-primary" onclick="salvarConfig()">💾 Salvar Configurações</button>
+        <button class="btn-primary" onclick="conectarWP()">🔗 Conectar WordPress.com</button>
+        <button class="btn-danger" onclick="limparToken()">🚪 Sair / Limpar Token</button>
       </div>
-
-      <div class="manual-token-box">
-        <label for="manualToken">Colar Token de Acesso Manualmente (opcional)</label>
+      <div id="statusBox" class="status-box">
+        Status: <strong>Não conectado</strong>. Clique em Conectar ou cole um token manual.
+      </div>
+      <div style="margin-top: 12px;">
+        <label>Token Manual (opcional)</label>
         <div class="row" style="margin-top: 4px;">
-          <input id="manualToken" type="text" placeholder="Cole aqui o access_token do WordPress.com se preferir" style="flex: 1; min-width: 240px;" />
-          <button class="btn-amber" type="button" onclick="aplicarTokenManual()">Aplicar Token Manual</button>
+          <input id="manualToken" type="text" placeholder="Cole o access_token aqui" style="flex: 1; min-width: 240px;" />
+          <button class="btn-warning" onclick="aplicarTokenManual()">Aplicar</button>
         </div>
       </div>
-
-      <div id="statusBox" class="status-box">Status: Não conectado. Clique em <strong>Conectar Conta WordPress.com</strong> ou cole o token manualmente.</div>
     </div>
 
+    <!-- Busca -->
     <div class="card">
-      <h2>2. Buscador de Filmes &amp; Links Torrent (Fonte Fixa + Multi-Proxy)</h2>
+      <h2>🔍 Buscar Filmes no BaixeTorrent2</h2>
       <div class="grid">
         <div>
-          <label for="fonteUrl">URL Base da Fonte Fixa (pode trocar quando quiser)</label>
-          <input id="fonteUrl" type="text" value="https://hdrtorrents.net" />
+          <label>Termo de Busca</label>
+          <input id="buscaTermo" type="text" placeholder="Ex: Deadpool, Duna, Oppenheimer..." />
         </div>
         <div>
-          <label for="buscaTermo">Buscar Filme ou Página (deixe vazio para últimos posts)</label>
-          <input id="buscaTermo" type="text" placeholder="Ex: Deadpool ou deixe vazio para catálogo" />
-        </div>
-        <div>
-          <label for="corsProxy">Proxy Principal (com fallback automático)</label>
+          <label>Proxy CORS (fallback automático)</label>
           <select id="corsProxy">
-            <option value="auto" selected>Automático (AllOrigins → CorsProxy → CodeTabs)</option>
+            <option value="auto" selected>Automático</option>
             <option value="https://api.allorigins.win/raw?url=">AllOrigins</option>
             <option value="https://corsproxy.io/?">CorsProxy.io</option>
             <option value="https://api.codetabs.com/v1/proxy?quest=">CodeTabs</option>
           </select>
         </div>
       </div>
-
       <div class="row">
-        <button class="btn-blue" type="button" onclick="buscarFilmes()">Buscar Filmes na Fonte</button>
-        <button type="button" onclick="adicionarManual()">+ Adicionar Filme Manualmente</button>
-        <button type="button" onclick="limparFila()">Limpar Fila</button>
+        <button class="btn-primary" onclick="buscarFilmes()" id="btnBuscar">
+          🔎 Buscar Filmes
+        </button>
+        <button onclick="limparResultados()">🗑️ Limpar Resultados</button>
+      </div>
+      <div id="progressContainer" style="display: none;">
+        <div class="progress-bar">
+          <div id="progressFill" class="progress-bar-fill" style="width: 0%"></div>
+        </div>
+        <div id="progressText" style="font-size: 12px; color: #64748b; margin-top: 6px;"></div>
       </div>
     </div>
 
+    <!-- Grid de Filmes -->
     <div class="card">
-      <h2>3. Fila de Postagem Automática (Intervalo seguro: 4s por post)</h2>
-      <div class="row">
-        <button type="button" onclick="marcarTodos(true)">Selecionar Todos</button>
-        <button type="button" onclick="marcarTodos(false)">Desmarcar Todos</button>
-        <button class="btn-green" type="button" id="btnPlay" onclick="iniciarFila()">PLAY (Postar Selecionados)</button>
-        <button class="btn-red" type="button" id="btnPause" onclick="pausarFila()">Pausar</button>
+      <h2>🎞️ Filmes Encontrados <span id="contadorFilmes" style="color: #64748b; font-weight: 400; font-size: 13px;"></span></h2>
+      <div class="row" style="margin-bottom: 12px;">
+        <button onclick="selecionarTodos(true)">☑️ Selecionar Todos</button>
+        <button onclick="selecionarTodos(false)">☐ Desmarcar Todos</button>
+        <button class="btn-success" onclick="iniciarPublicacao()" id="btnPublicar">
+          🚀 Publicar Selecionados
+        </button>
+        <button class="btn-danger" onclick="pausarPublicacao()" id="btnPausar" style="display: none;">
+          ⏸️ Pausar
+        </button>
       </div>
-      <div id="filaLista" class="muted" style="margin-top: 12px;">Nenhum filme na fila ainda. Clique em <strong>Buscar Filmes na Fonte</strong> ou <strong>Adicionar Filme Manualmente</strong>.</div>
+      <div id="movieGrid" class="movie-grid">
+        <div class="empty-state">
+          <div class="icon">🎬</div>
+          <p>Nenhum filme carregado. Use a busca acima para encontrar filmes no BaixeTorrent2.</p>
+        </div>
+      </div>
     </div>
 
+    <!-- Log -->
     <div class="card">
-      <h2>Registro de Execução</h2>
+      <h2>📋 Registro de Execução</h2>
       <div id="logBox" class="log-box">Pronto para iniciar.</div>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "painel_wp_config_v3";
-    let fila = [];
-    let rodando = false;
+    const STORAGE_KEY = "painel_avancado_wp_v1";
+    let filmes = [];
+    let publicando = false;
     let pausado = false;
+    let totalParaPublicar = 0;
+    let publicados = 0;
 
+    // ==================== UTILITÁRIOS ====================
     function log(msg) {
       const box = document.getElementById("logBox");
       const hora = new Date().toLocaleTimeString("pt-BR");
@@ -197,15 +375,25 @@
     }
 
     function getConfig() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-      } catch (e) {
-        return {};
-      }
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+      catch { return {}; }
     }
 
     function setConfig(cfg) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+    }
+
+    // ==================== CONFIGURAÇÕES ====================
+    function salvarConfig() {
+      const cfg = getConfig();
+      cfg.wpSite = document.getElementById("wpSite").value.trim();
+      cfg.clientId = document.getElementById("clientId").value.trim();
+      cfg.tmdbKey = document.getElementById("tmdbKey").value.trim();
+      cfg.postStatus = document.getElementById("postStatus").value;
+      cfg.corsProxy = document.getElementById("corsProxy").value;
+      setConfig(cfg);
+      atualizarStatusUI();
+      log("Configurações salvas.");
     }
 
     function atualizarStatusUI() {
@@ -213,50 +401,31 @@
       const box = document.getElementById("statusBox");
       if (cfg.accessToken) {
         const resumo = cfg.accessToken.slice(0, 8) + "..." + cfg.accessToken.slice(-4);
-        box.innerHTML = `Status: <strong>Conectado</strong> ao blog <strong>${cfg.wpSite || "downsflixmega.wordpress.com"}</strong> (Token: <code>${resumo}</code>).`;
+        box.innerHTML = `Status: <strong>✅ Conectado</strong> ao blog <strong>${cfg.wpSite || "downsflixmega.wordpress.com"}</strong> (Token: <code>${resumo}</code>)`;
       } else {
-        box.innerHTML = `Status: Não conectado. Clique em <strong>Conectar Conta WordPress.com</strong> ou cole o token manualmente.`;
+        box.innerHTML = `Status: <strong>❌ Não conectado</strong>. Clique em Conectar ou cole um token manual.`;
       }
-    }
-
-    function salvarConfig() {
-      const cfg = getConfig();
-      cfg.wpSite = document.getElementById("wpSite").value.trim();
-      cfg.clientId = document.getElementById("clientId").value.trim();
-      cfg.tmdbKey = document.getElementById("tmdbKey").value.trim();
-      cfg.postStatus = document.getElementById("postStatus").value;
-      cfg.fonteUrl = document.getElementById("fonteUrl").value.trim();
-      cfg.corsProxy = document.getElementById("corsProxy").value;
-      setConfig(cfg);
-      atualizarStatusUI();
-      log("Configurações salvas no navegador.");
     }
 
     function conectarWP() {
       salvarConfig();
       const cfg = getConfig();
-      if (!cfg.clientId) {
-        log("Erro: informe o Client ID antes de conectar.");
-        return;
-      }
+      if (!cfg.clientId) { log("Erro: informe o Client ID."); return; }
       const redirectUri = encodeURIComponent(window.location.href.split("#")[0].split("?")[0]);
       const authUrl = `https://public-api.wordpress.com/oauth2/authorize?client_id=${encodeURIComponent(cfg.clientId)}&redirect_uri=${redirectUri}&response_type=token&blog=${encodeURIComponent(cfg.wpSite || "")}`;
-      log("Redirecionando para autorização do WordPress.com...");
+      log("Redirecionando para autorização...");
       window.location.href = authUrl;
     }
 
     function aplicarTokenManual() {
       const token = document.getElementById("manualToken").value.trim();
-      if (!token) {
-        log("Erro: cole um token válido no campo de token manual.");
-        return;
-      }
+      if (!token) { log("Erro: token vazio."); return; }
       const cfg = getConfig();
       cfg.accessToken = token;
       setConfig(cfg);
       document.getElementById("manualToken").value = "";
       atualizarStatusUI();
-      log("Token manual salvo e aplicado com sucesso.");
+      log("Token manual aplicado.");
     }
 
     function limparToken() {
@@ -273,16 +442,16 @@
       const paramsHash = new URLSearchParams(hash.replace(/^#/, ""));
       const paramsQuery = new URLSearchParams(query.replace(/^\?/, ""));
       const token = paramsHash.get("access_token") || paramsQuery.get("access_token");
-
       if (token) {
         const cfg = getConfig();
         cfg.accessToken = token;
         setConfig(cfg);
         history.replaceState(null, "", window.location.pathname + window.location.search);
-        log("Token recebido via OAuth2 e salvo com sucesso.");
+        log("Token OAuth2 capturado.");
       }
     }
 
+    // ==================== PROXY CORS ====================
     async function fetchComProxy(targetUrl, proxyMode) {
       const proxies = proxyMode === "auto"
         ? [
@@ -294,82 +463,37 @@
 
       let ultimoErro = null;
       for (const p of proxies) {
-        const urlProxy = `${p}${encodeURIComponent(targetUrl)}`;
         try {
           const controller = new AbortController();
-          const timer = setTimeout(() => controller.abort(), 14000);
-          const resp = await fetch(urlProxy, { signal: controller.signal });
+          const timer = setTimeout(() => controller.abort(), 15000);
+          const resp = await fetch(`${p}${encodeURIComponent(targetUrl)}`, { signal: controller.signal });
           clearTimeout(timer);
           if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
           const text = await resp.text();
           if (text && text.length > 200) return text;
-          throw new Error("Resposta vazia do proxy");
+          throw new Error("Resposta vazia");
         } catch (e) {
           ultimoErro = e;
-          log(`Proxy falhou (${p.split("/")[2]}): ${e.message}. Tentando próximo...`);
+          log(`Proxy falhou: ${e.message}`);
         }
       }
       throw ultimoErro || new Error("Todos os proxies falharam");
     }
 
-    function renderFila() {
-      const el = document.getElementById("filaLista");
-      if (!fila.length) {
-        el.innerHTML = 'Nenhum filme na fila ainda. Clique em <strong>Buscar Filmes na Fonte</strong> ou <strong>Adicionar Filme Manualmente</strong>.';
-        return;
-      }
-      el.innerHTML = fila.map((item, idx) => `
-        <div class="fila-item">
-          <label style="margin:0; display:flex; align-items:center; gap:8px; cursor:pointer;">
-            <input type="checkbox" ${item.checked ? "checked" : ""} onchange="toggleItem(${idx}, this.checked)" style="width:auto;" />
-            <span><strong>${item.titulo}</strong> <span class="muted">(${item.magnet ? "Magnet pronto" : item.urlOrigem ? "Extrair da página" : "Sem magnet"})</span></span>
-          </label>
-          <span>${item.status || "Aguardando"}</span>
-        </div>
-      `).join("");
-    }
-
-    function toggleItem(idx, checked) {
-      if (fila[idx]) fila[idx].checked = checked;
-    }
-
-    function marcarTodos(checked) {
-      fila.forEach(item => { item.checked = checked; });
-      renderFila();
-    }
-
-    function limparFila() {
-      fila = [];
-      renderFila();
-      log("Fila limpa.");
-    }
-
-    function adicionarManual() {
-      const titulo = prompt("Título do filme (ex: Deadpool & Wolverine 2024 1080p Dublado):");
-      if (!titulo) return;
-      const magnet = prompt("Link magnet ou torrent (opcional):") || "";
-      fila.push({
-        titulo: titulo.trim(),
-        magnet: magnet.trim(),
-        checked: true,
-        status: "Aguardando"
-      });
-      renderFila();
-      log(`Adicionado manualmente: ${titulo.trim()}`);
-    }
-
-    function limparNomeParaTMDB(titulo) {
+    // ==================== LIMPEZA DE TÍTULO ====================
+    function limparTituloParaTMDB(titulo) {
       return titulo
         .replace(/\(?\b(19|20)\d{2}\b\)?/g, "")
-        .replace(/\b(1080p|720p|4k|2160p|dual\s*áudio|dual\s*audio|dublado|legendado|web-dl|bluray|hdrip|torrent|download|assistir|online|grátis|gratis|mkv|mp4)\b/gi, "")
+        .replace(/\b(1080p|720p|4k|2160p|dual\s*áudio|dual\s*audio|dublado|legendado|web-dl|bluray|hdrip|torrent|download|assistir|online|grátis|gratis|mkv|mp4|avi|hdtv|brrip|dvdrip)\b/gi, "")
         .replace(/[-–|•:]+/g, " ")
         .replace(/\s+/g, " ")
         .trim();
     }
 
-    async function buscarDadosTMDB(tituloBruto, tmdbKey) {
+    // ==================== TMDB ====================
+    async function buscarTMDB(tituloBruto, tmdbKey) {
       if (!tmdbKey) return null;
-      const query = limparNomeParaTMDB(tituloBruto);
+      const query = limparTituloParaTMDB(tituloBruto);
       if (!query) return null;
       try {
         const url = `https://api.themoviedb.org/3/search/movie?api_key=${encodeURIComponent(tmdbKey)}&language=pt-BR&query=${encodeURIComponent(query)}`;
@@ -381,138 +505,278 @@
         return {
           tituloOficial: filme.title || query,
           ano: (filme.release_date || "").slice(0, 4),
-          sinopse: filme.overview || "Sinopse não disponível no momento.",
+          sinopse: filme.overview || "Sinopse não disponível.",
           nota: filme.vote_average ? filme.vote_average.toFixed(1) : "N/A",
-          poster: filme.poster_path ? `https://image.tmdb.org/t/p/w500${filme.poster_path}` : ""
+          capa: filme.poster_path ? `https://image.tmdb.org/t/p/w500${filme.poster_path}` : null
         };
-      } catch (e) {
-        return null;
+      } catch { return null; }
+    }
+
+    // ==================== EXTRAÇÃO DO BAIXETORRENT2 ====================
+    async function buscarListagemBaixeTorrent(termo, proxyMode) {
+      const baseUrl = "https://www.baixetorrent2.org";
+      const targetUrl = `${baseUrl}/?s=${encodeURIComponent(termo)}`;
+      log(`Buscando listagem: ${targetUrl}`);
+
+      const html = await fetchComProxy(targetUrl, proxyMode);
+      const doc = new DOMParser().parseFromString(html, "text/html");
+
+      // Seletores genéricos para temas WordPress
+      const seletores = [
+        "article .entry-title a",
+        "article a[href*='baixetorrent2.org']",
+        "h2 a[href*='baixetorrent2.org']",
+        "h3 a[href*='baixetorrent2.org']",
+        ".post-title a",
+        ".entry-title a"
+      ];
+
+      const links = [];
+      const vistos = new Set();
+
+      for (const sel of seletores) {
+        const elementos = doc.querySelectorAll(sel);
+        for (const a of elementos) {
+          const href = a.href || a.getAttribute("href") || "";
+          const texto = (a.textContent || "").trim().replace(/\s+/g, " ");
+          if (
+            href.includes("baixetorrent2.org") &&
+            !href.includes("?s=") &&
+            !href.includes("/category/") &&
+            !href.includes("/tag/") &&
+            texto.length >= 5 &&
+            texto.length <= 150 &&
+            !vistos.has(href)
+          ) {
+            vistos.add(href);
+            links.push({ titulo: texto, urlDetalhes: href });
+          }
+        }
       }
+
+      log(`Encontrados ${links.length} links de filmes.`);
+      return links.slice(0, 20); // Limitar a 20 para não sobrecarregar
     }
 
     async function extrairMagnetDaPagina(urlPagina, proxyMode) {
-      if (!urlPagina) return "";
       try {
         const html = await fetchComProxy(urlPagina, proxyMode);
+        // Regex para magnet link
         const match = html.match(/magnet:\?xt=urn:btih:[a-zA-Z0-9]+[^"'<\s]*/i);
-        return match ? match[0].replace(/&amp;/g, "&") : "";
-      } catch (e) {
-        return "";
-      }
+        return match ? match[0].replace(/&amp;/g, "&") : null;
+      } catch { return null; }
     }
 
+    // ==================== BUSCA COMPLETA ====================
     async function buscarFilmes() {
       salvarConfig();
       const cfg = getConfig();
-      const baseUrl = (cfg.fonteUrl || "").trim().replace(/\/$/, "");
       const termo = document.getElementById("buscaTermo").value.trim();
-      const proxyMode = cfg.corsProxy || "auto";
-
-      if (!baseUrl) {
-        log("Erro: informe a URL Base da Fonte Fixa.");
+      
+      if (!termo) {
+        log("Erro: digite um termo de busca.");
         return;
       }
 
-      const targetUrl = termo ? `${baseUrl}/?s=${encodeURIComponent(termo)}` : baseUrl;
-      log(`Buscando filmes em: ${targetUrl}`);
+      const btn = document.getElementById("btnBuscar");
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loading"></span> Buscando...';
+      
+      document.getElementById("progressContainer").style.display = "block";
+      atualizarProgresso(0, "Iniciando busca...");
 
       try {
-        const html = await fetchComProxy(targetUrl, proxyMode);
-        const doc = new DOMParser().parseFromString(html, "text/html");
-        const candidatos = [...doc.querySelectorAll("article a[href], h2 a[href], h3 a[href], .entry-title a[href], a[href]")];
-        const encontrados = [];
-        const vistos = new Set();
-
-        for (const a of candidatos) {
-          const texto = (a.textContent || "").trim().replace(/\s+/g, " ");
-          let href = a.getAttribute("href") || "";
-          if (href.startsWith("/")) href = baseUrl + href;
-
-          const ignorar = /categoria|category|tag|page|pagina|contato|dmca|politica|sobre|login|register|wp-content|feed|comment|#/i.test(href);
-          if (!ignorar && texto.length >= 6 && texto.length <= 120 && href.startsWith(baseUrl) && href !== baseUrl && href !== baseUrl + "/" && !vistos.has(href)) {
-            vistos.add(href);
-            encontrados.push({
-              titulo: texto,
-              urlOrigem: href,
-              magnet: "",
-              checked: true,
-              status: "Aguardando"
-            });
-          }
-          if (encontrados.length >= 15) break;
-        }
-
-        if (!encontrados.length) {
-          log("Nenhum filme encontrado na página. Tente pesquisar um termo específico.");
+        // Etapa 1: Listagem
+        const links = await buscarListagemBaixeTorrent(termo, cfg.corsProxy || "auto");
+        
+        if (!links.length) {
+          log("Nenhum filme encontrado. Tente outro termo.");
           return;
         }
 
-        fila = fila.concat(encontrados);
-        renderFila();
-        log(`${encontrados.length} filmes encontrados e adicionados à fila.`);
+        // Etapa 2: Extrair magnet + TMDB de cada um
+        const resultados = [];
+        for (let i = 0; i < links.length; i++) {
+          const link = links[i];
+          const pct = Math.round(((i + 1) / links.length) * 100);
+          atualizarProgresso(pct, `Processando ${i + 1}/${links.length}: ${link.titulo.slice(0, 40)}...`);
+          
+          // Extrair magnet
+          const magnet = await extrairMagnetDaPagina(link.urlDetalhes, cfg.corsProxy || "auto");
+          
+          // Buscar TMDB
+          const tmdb = await buscarTMDB(link.titulo, cfg.tmdbKey);
+          
+          resultados.push({
+            titulo: link.titulo,
+            urlDetalhes: link.urlDetalhes,
+            magnet: magnet || "",
+            tmdb: tmdb,
+            selecionado: true,
+            status: "Aguardando"
+          });
+
+          // Delay entre requisições
+          if (i < links.length - 1) {
+            await new Promise(r => setTimeout(r, 800));
+          }
+        }
+
+        filmes = resultados;
+        renderizarGrid();
+        log(`${resultados.length} filmes carregados. ${resultados.filter(f => f.magnet).length} com magnet.`);
+        
       } catch (err) {
-        log(`Falha ao buscar na fonte: ${err.message}`);
+        log(`Erro na busca: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '🔎 Buscar Filmes';
+        document.getElementById("progressContainer").style.display = "none";
       }
     }
 
-    function montarFichaTecnicaHTML(item, tmdb) {
-      const tituloExibicao = tmdb ? `${tmdb.tituloOficial}${tmdb.ano ? " (" + tmdb.ano + ")" : ""}` : item.titulo;
-      const posterHtml = (tmdb && tmdb.poster)
-        ? `<p style="text-align:center;"><img src="${tmdb.poster}" alt="${tituloExibicao}" style="max-width:300px; border-radius:8px;" /></p>`
-        : "";
-      const sinopseTexto = tmdb
-        ? `${tmdb.tituloOficial} — ${tmdb.sinopse}`
-        : `${item.titulo} disponível para download via torrent com qualidade alta.`;
+    function atualizarProgresso(pct, texto) {
+      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("progressText").textContent = texto;
+    }
 
-      const linkFinal = item.magnet || item.urlOrigem || "#";
-      const labelBotao = item.magnet ? "BAIXAR TORRENT (MAGNET)" : "ACESSAR LINK DO TORRENT";
+    // ==================== RENDERIZAÇÃO ====================
+    function renderizarGrid() {
+      const grid = document.getElementById("movieGrid");
+      const contador = document.getElementById("contadorFilmes");
+      
+      if (!filmes.length) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="icon">🎬</div>
+            <p>Nenhum filme carregado. Use a busca acima.</p>
+          </div>`;
+        contador.textContent = "";
+        return;
+      }
+
+      contador.textContent = `(${filmes.length} filmes)`;
+
+      grid.innerHTML = filmes.map((f, idx) => {
+        const capaUrl = f.tmdb?.capa || "";
+        const temMagnet = !!f.magnet;
+        const tituloExibicao = f.tmdb?.tituloOficial || f.titulo;
+        const ano = f.tmdb?.ano || "";
+        
+        return `
+          <div class="movie-card ${f.selecionado ? 'selected' : ''}" id="card-${idx}">
+            <input type="checkbox" 
+                   class="movie-checkbox" 
+                   ${f.selecionado ? 'checked' : ''} 
+                   onchange="toggleSelecao(${idx}, this.checked)" />
+            ${capaUrl 
+              ? `<img class="movie-poster" src="${capaUrl}" alt="${tituloExibicao}" loading="lazy" />`
+              : `<div class="movie-poster placeholder">🎬</div>`
+            }
+            <div class="movie-info">
+              <div class="movie-title" title="${tituloExibicao}">${tituloExibicao}</div>
+              <div class="movie-meta">
+                <span>${ano || "—"}</span>
+                <span class="magnet-badge ${temMagnet ? '' : 'missing'}">
+                  ${temMagnet ? '🔗 Magnet' : '❌ Sem magnet'}
+                </span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function toggleSelecao(idx, checked) {
+      if (filmes[idx]) {
+        filmes[idx].selecionado = checked;
+        const card = document.getElementById(`card-${idx}`);
+        if (card) card.classList.toggle("selected", checked);
+      }
+    }
+
+    function selecionarTodos(checked) {
+      filmes.forEach((f, idx) => {
+        f.selecionado = checked;
+        const card = document.getElementById(`card-${idx}`);
+        if (card) card.classList.toggle("selected", checked);
+      });
+      // Re-renderizar checkboxes
+      renderizarGrid();
+    }
+
+    function limparResultados() {
+      filmes = [];
+      renderizarGrid();
+      log("Resultados limpos.");
+    }
+
+    // ==================== MONTAGEM DO POST ====================
+    function montarConteudoPost(filme) {
+      const tmdb = filme.tmdb;
+      const titulo = tmdb?.tituloOficial || filme.titulo;
+      const ano = tmdb?.ano ? `(${tmdb.ano})` : "";
+      const capaHtml = tmdb?.capa 
+        ? `<p style="text-align:center;"><img src="${tmdb.capa}" alt="${titulo}" style="max-width:300px; border-radius:8px;" /></p>` 
+        : "";
+      
+      const sinopse = tmdb?.sinopse || "Sinopse não disponível.";
+      const nota = tmdb?.nota ? `<li><strong>Avaliação TMDB:</strong> ${tmdb.nota}/10</li>` : "";
+      
+      const linkFinal = filme.magnet || filme.urlDetalhes || "#";
+      const labelBotao = filme.magnet ? "🧲 BAIXAR TORRENT (MAGNET)" : "🔗 ACESSAR PÁGINA DO FILME";
 
       return `
-${posterHtml}
-<h3>Ficha Técnica</h3>
+${capaHtml}
+<h3>📋 Ficha Técnica</h3>
 <ul>
-  <li><strong>Título:</strong> ${tituloExibicao}</li>
-  ${tmdb && tmdb.ano ? `<li><strong>Ano de Lançamento:</strong> ${tmdb.ano}</li>` : ""}
-  ${tmdb && tmdb.nota ? `<li><strong>Avaliação TMDB:</strong> ${tmdb.nota}/10</li>` : ""}
-  <li><strong>Áudio / Formato:</strong> Dublado / Legendado (MKV / MP4)</li>
+  <li><strong>Título:</strong> ${titulo} ${ano}</li>
+  ${nota}
+  <li><strong>Áudio:</strong> Dublado / Legendado</li>
+  <li><strong>Formato:</strong> MKV / MP4</li>
 </ul>
-<h3>Sinopse</h3>
-<p>${sinopseTexto}</p>
-<p style="text-align:center; margin: 22px 0;">
-  <a href="${linkFinal}" target="_blank" rel="noopener noreferrer" style="display:inline-block; background:#16a34a; color:#ffffff; font-weight:bold; padding:12px 24px; border-radius:6px; text-decoration:none; margin:5px;">
+
+<h3>📖 Sinopse</h3>
+<p>${sinopse}</p>
+
+<p style="text-align:center; margin: 24px 0;">
+  <a href="${linkFinal}" target="_blank" rel="noopener noreferrer" 
+     style="display:inline-block; background:#10b981; color:#fff; font-weight:bold; 
+            padding:14px 28px; border-radius:8px; text-decoration:none; font-size:16px;">
     ${labelBotao}
   </a>
 </p>
       `.trim();
     }
 
-    async function publicarNoWP(item, cfg) {
-      const site = encodeURIComponent((cfg.wpSite || "downsflixmega.wordpress.com").replace(/^https?:\/\//, "").replace(/\/$/, ""));
-      const status = cfg.postStatus || "draft";
-
-      if (!item.magnet && item.urlOrigem) {
-        log(`Extraindo magnet de: ${item.titulo}...`);
-        item.magnet = await extrairMagnetDaPagina(item.urlOrigem, cfg.corsProxy || "auto");
-      }
-
-      const tmdb = await buscarDadosTMDB(item.titulo, cfg.tmdbKey);
-      const tituloPost = item.titulo.includes("Dublado") ? item.titulo : `${item.titulo} Dublado`;
-      const conteudo = montarFichaTecnicaHTML(item, tmdb);
-
+    // ==================== PUBLICAÇÃO ====================
+    async function publicarNoWordPress(filme, cfg) {
+      const site = encodeURIComponent(
+        (cfg.wpSite || "downsflixmega.wordpress.com")
+          .replace(/^https?:\/\//, "")
+          .replace(/\/$/, "")
+      );
+      
+      const tituloPost = `${filme.tmdb?.tituloOficial || filme.titulo} ${filme.tmdb?.ano ? `(${filme.tmdb.ano})` : ""} Dublado`.trim();
+      const conteudo = montarConteudoPost(filme);
+      
       const body = new URLSearchParams({
         title: tituloPost,
         content: conteudo,
-        status: status
+        status: cfg.postStatus || "draft"
       });
 
-      const resp = await fetch(`https://public-api.wordpress.com/rest/v1.1/sites/${site}/posts/new`, {
-        method: "POST",
-        headers: {
-          "Authorization": `Bearer ${cfg.accessToken}`,
-          "Content-Type": "application/x-www-form-urlencoded"
-        },
-        body: body.toString()
-      });
+      const resp = await fetch(
+        `https://public-api.wordpress.com/rest/v1.1/sites/${site}/posts/new`,
+        {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${cfg.accessToken}`,
+            "Content-Type": "application/x-www-form-urlencoded"
+          },
+          body: body.toString()
+        }
+      );
 
       const data = await resp.json();
       if (!resp.ok || data.error) {
@@ -521,56 +785,72 @@ ${posterHtml}
       return data;
     }
 
-    async function iniciarFila() {
-      if (rodando) return;
+    async function iniciarPublicacao() {
+      if (publicando) return;
+      
       salvarConfig();
       const cfg = getConfig();
+      
       if (!cfg.accessToken) {
-        log("Erro: conecte a conta ou aplique um token manual antes de iniciar.");
+        log("Erro: conecte a conta WordPress primeiro.");
         return;
       }
 
-      rodando = true;
-      pausado = false;
-      log("Fila iniciada.");
+      const selecionados = filmes.filter(f => f.selecionado && f.status === "Aguardando");
+      if (!selecionados.length) {
+        log("Nenhum filme selecionado para publicar.");
+        return;
+      }
 
-      for (let i = 0; i < fila.length; i++) {
+      publicando = true;
+      pausado = false;
+      totalParaPublicar = selecionados.length;
+      publicados = 0;
+
+      document.getElementById("btnPublicar").style.display = "none";
+      document.getElementById("btnPausar").style.display = "inline-block";
+
+      log(`Iniciando publicação de ${totalParaPublicar} filmes...`);
+
+      for (const filme of selecionados) {
         if (pausado) {
-          log("Fila pausada pelo usuário.");
+          log("Publicação pausada pelo usuário.");
           break;
         }
-        const item = fila[i];
-        if (!item.checked || item.status === "Publicado" || item.status === "Rascunho") continue;
 
-        item.status = "Processando...";
-        renderFila();
-        log(`Preparando ficha técnica: ${item.titulo}`);
-
+        filme.status = "Processando...";
+        renderizarGrid();
+        
         try {
-          const res = await publicarNoWP(item, cfg);
-          item.status = res.status === "draft" ? "Rascunho" : "Publicado";
-          renderFila();
-          log(`Sucesso (${item.status}): ${item.titulo}${item.magnet ? " [Magnet OK]" : ""}`);
+          const res = await publicarNoWordPress(filme, cfg);
+          filme.status = res.status === "draft" ? "Rascunho" : "Publicado";
+          publicados++;
+          log(`✅ ${filme.status}: ${filme.titulo}`);
         } catch (err) {
-          item.status = "Erro";
-          renderFila();
-          log(`Erro ao enviar "${item.titulo}": ${err.message}`);
+          filme.status = "Erro";
+          log(`❌ Erro em "${filme.titulo}": ${err.message}`);
         }
 
-        if (i < fila.length - 1 && !pausado) {
+        renderizarGrid();
+
+        // Delay entre publicações
+        if (publicados < totalParaPublicar && !pausado) {
           await new Promise(r => setTimeout(r, 4000));
         }
       }
 
-      rodando = false;
-      log("Execução da fila finalizada.");
+      publicando = false;
+      document.getElementById("btnPublicar").style.display = "inline-block";
+      document.getElementById("btnPausar").style.display = "none";
+      log(`Publicação finalizada. ${publicados}/${totalParaPublicar} publicados.`);
     }
 
-    function pausarFila() {
+    function pausarPublicacao() {
       pausado = true;
-      rodando = false;
+      log("Solicitação de pausa recebida...");
     }
 
+    // ==================== INICIALIZAÇÃO ====================
     (function init() {
       capturarTokenDaUrl();
       const cfg = getConfig();
@@ -578,10 +858,8 @@ ${posterHtml}
       if (cfg.clientId) document.getElementById("clientId").value = cfg.clientId;
       if (cfg.tmdbKey) document.getElementById("tmdbKey").value = cfg.tmdbKey;
       if (cfg.postStatus) document.getElementById("postStatus").value = cfg.postStatus;
-      if (cfg.fonteUrl) document.getElementById("fonteUrl").value = cfg.fonteUrl;
       if (cfg.corsProxy) document.getElementById("corsProxy").value = cfg.corsProxy;
       atualizarStatusUI();
-      renderFila();
     })();
   </script>
 </body>
